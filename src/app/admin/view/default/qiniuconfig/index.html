@@ -1,0 +1,312 @@
+{{include file="public/header" /}}
+
+<!-- right content start  -->
+<div class="content-right">
+    <div class="content">
+        <div class="container-fluid">
+            <!-- 页面标题 -->
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="panel panel-default">
+                        <div class="panel-heading">
+                            <h3 class="panel-title">七牛云存储配置</h3>
+                        </div>
+                        <div class="panel-body">
+                            <form class="am-form form-validation view-save" action="{{:MyUrl('admin/qiniuconfig/save')}}" method="POST" request-type="ajax-url" request-value="{{:MyUrl('admin/qiniuconfig/index')}}">
+                                <!-- 基础配置 -->
+                                <div class="am-form-group">
+                                    <label class="block">启用七牛云存储</label>
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="is_enable" value="1" {{if isset($config.is_enable) and $config.is_enable eq 1}}checked{{/if}} /> 启用
+                                    </label>
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="is_enable" value="0" {{if !isset($config.is_enable) or $config.is_enable eq 0}}checked{{/if}} /> 关闭
+                                    </label>
+                                    <div class="am-form-help">启用后，所有文件上传将使用七牛云存储</div>
+                                </div>
+
+                                <div class="am-form-group">
+                                    <label for="access_key">Access Key <span class="color-red">*</span></label>
+                                    <input type="text" name="access_key" id="access_key" placeholder="请输入七牛云Access Key" value="{{$config.access_key|default=''}}" class="am-form-field" data-validation-message="请填写Access Key" required />
+                                    <div class="am-form-help">
+                                        在七牛云控制台 -> 个人中心 -> 密钥管理中获取
+                                        <a href="https://portal.qiniu.com/user/key" target="_blank">点击获取</a>
+                                    </div>
+                                </div>
+
+                                <div class="am-form-group">
+                                    <label for="secret_key">Secret Key <span class="color-red">*</span></label>
+                                    <input type="text" name="secret_key" id="secret_key" placeholder="请输入七牛云Secret Key" value="{{$config.secret_key|default=''}}" class="am-form-field" data-validation-message="请填写Secret Key" required />
+                                </div>
+
+                                <div class="am-form-group">
+                                    <label for="bucket">存储空间名称 <span class="color-red">*</span></label>
+                                    <div class="am-input-group">
+                                        <input type="text" name="bucket" id="bucket" placeholder="请输入存储空间名称" value="{{$config.bucket|default=''}}" class="am-form-field" data-validation-message="请填写存储空间名称" required />
+                                        <span class="am-input-group-btn">
+                                            <button type="button" class="am-btn am-btn-default" id="get-buckets-btn">获取空间列表</button>
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="am-form-group">
+                                    <label for="zone">存储区域</label>
+                                    <select name="zone" id="zone" class="am-form-field">
+                                        <option value="z0" {{if !isset($config.zone) or $config.zone eq 'z0'}}selected{{/if}}>华东</option>
+                                        <option value="z1" {{if isset($config.zone) and $config.zone eq 'z1'}}selected{{/if}}>华北</option>
+                                        <option value="z2" {{if isset($config.zone) and $config.zone eq 'z2'}}selected{{/if}}>华南</option>
+                                        <option value="na0" {{if isset($config.zone) and $config.zone eq 'na0'}}selected{{/if}}>北美</option>
+                                        <option value="as0" {{if isset($config.zone) and $config.zone eq 'as0'}}selected{{/if}}>东南亚</option>
+                                    </select>
+                                </div>
+
+                                <div class="am-form-group">
+                                    <label for="domain">自定义域名 <span class="color-red">*</span></label>
+                                    <div class="am-input-group">
+                                        <input type="text" name="domain" id="domain" placeholder="请输入自定义域名，如：http://img.example.com" value="{{$config.domain|default=''}}" class="am-form-field" data-validation-message="请填写自定义域名" required />
+                                        <span class="am-input-group-btn">
+                                            <button type="button" class="am-btn am-btn-default" id="get-domains-btn">获取域名列表</button>
+                                        </span>
+                                    </div>
+                                    <div class="am-form-help">请填写完整的域名地址，包含http://或https://</div>
+                                </div>
+
+                                <div class="am-form-group">
+                                    <label class="block">使用HTTPS</label>
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="is_https" value="1" {{if isset($config.is_https) and $config.is_https eq 1}}checked{{/if}} /> 是
+                                    </label>
+                                    <label class="am-radio-inline">
+                                        <input type="radio" name="is_https" value="0" {{if !isset($config.is_https) or $config.is_https eq 0}}checked{{/if}} /> 否
+                                    </label>
+                                </div>
+
+                                <!-- 路径配置 -->
+                                <div class="panel panel-secondary">
+                                    <div class="panel-heading">
+                                        <h4 class="panel-title">文件路径配置</h4>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="am-form-group">
+                                            <label for="image_path_format">图片路径格式</label>
+                                            <input type="text" name="image_path_format" id="image_path_format" placeholder="图片路径格式" value="{{$config.upload.image_path_format|default='images/{yyyy}/{mm}/{dd}/{time}{rand:6}'}}" class="am-form-field" />
+                                            <div class="am-form-help">支持变量：{yyyy}年份，{mm}月份，{dd}日期，{time}时间，{rand:6}6位随机数</div>
+                                        </div>
+
+                                        <div class="am-form-group">
+                                            <label for="video_path_format">视频路径格式</label>
+                                            <input type="text" name="video_path_format" id="video_path_format" placeholder="视频路径格式" value="{{$config.upload.video_path_format|default='videos/{yyyy}/{mm}/{dd}/{time}{rand:6}'}}" class="am-form-field" />
+                                        </div>
+
+                                        <div class="am-form-group">
+                                            <label for="file_path_format">文件路径格式</label>
+                                            <input type="text" name="file_path_format" id="file_path_format" placeholder="文件路径格式" value="{{$config.upload.file_path_format|default='files/{yyyy}/{mm}/{dd}/{time}{rand:6}'}}" class="am-form-field" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 图片处理配置 -->
+                                <div class="panel panel-secondary">
+                                    <div class="panel-heading">
+                                        <h4 class="panel-title">图片处理配置</h4>
+                                    </div>
+                                    <div class="panel-body">
+                                        <div class="am-form-group">
+                                            <label class="block">启用图片处理</label>
+                                            <label class="am-radio-inline">
+                                                <input type="radio" name="image_process_enable" value="1" {{if !isset($config.image_process.is_enable) or $config.image_process.is_enable eq 1}}checked{{/if}} /> 启用
+                                            </label>
+                                            <label class="am-radio-inline">
+                                                <input type="radio" name="image_process_enable" value="0" {{if isset($config.image_process.is_enable) and $config.image_process.is_enable eq 0}}checked{{/if}} /> 关闭
+                                            </label>
+                                        </div>
+
+                                        <div class="am-form-group">
+                                            <label for="thumb_suffix">缩略图后缀</label>
+                                            <input type="text" name="thumb_suffix" id="thumb_suffix" placeholder="缩略图后缀" value="{{$config.image_process.thumb_suffix|default=imageView2/1/w/300/h/300}}" class="am-form-field" />
+                                            <div class="am-form-help">七牛云图片处理参数，用于生成缩略图</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 操作按钮 -->
+                                <div class="am-form-group">
+                                    <button type="button" class="am-btn am-btn-secondary am-btn-sm" id="test-connection-btn">测试连接</button>
+                                    <button type="submit" class="am-btn am-btn-primary am-btn-sm">保存配置</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- right content end  -->
+
+<!-- 页面 js 钩子 -->
+<script type="text/javascript">
+$(function()
+{
+    // 测试连接
+    $('#test-connection-btn').click(function()
+    {
+        var btn = $(this);
+        btn.button('loading');
+
+        $.ajax({
+            url: "{{:MyUrl('admin/qiniuconfig/test')}}",
+            type: 'POST',
+            dataType: 'json',
+            timeout: 60000,
+            success: function(result)
+            {
+                btn.button('reset');
+                if(result.code == 0)
+                {
+                    Prompt(result.msg, 'success');
+                } else {
+                    Prompt(result.msg, 'error');
+                }
+            },
+            error: function(xhr, type, errorThrown)
+            {
+                btn.button('reset');
+                Prompt('请求失败['+xhr.status+']', 'error');
+            }
+        });
+    });
+
+    // 获取存储空间列表
+    $('#get-buckets-btn').click(function()
+    {
+        var access_key = $('#access_key').val();
+        var secret_key = $('#secret_key').val();
+
+        if(!access_key || !secret_key)
+        {
+            Prompt('请先填写Access Key和Secret Key', 'error');
+            return false;
+        }
+
+        var btn = $(this);
+        btn.button('loading');
+
+        $.ajax({
+            url: "{{:MyUrl('admin/qiniuconfig/getbuckets')}}",
+            type: 'POST',
+            dataType: 'json',
+            data: {access_key: access_key, secret_key: secret_key},
+            timeout: 30000,
+            success: function(result)
+            {
+                btn.button('reset');
+                if(result.code == 0)
+                {
+                    var html = '<option value="">请选择存储空间</option>';
+                    if(result.data && result.data.length > 0)
+                    {
+                        for(var i=0; i<result.data.length; i++)
+                        {
+                            html += '<option value="'+result.data[i]+'">'+result.data[i]+'</option>';
+                        }
+                    }
+
+                    // 创建选择框
+                    var select_html = '<select class="am-form-field" id="bucket-select">'+html+'</select>';
+
+                    layer.open({
+                        type: 1,
+                        title: '选择存储空间',
+                        content: '<div style="padding:20px;">'+select_html+'</div>',
+                        btn: ['确定', '取消'],
+                        yes: function(index, layero){
+                            var selected = layero.find('#bucket-select').val();
+                            if(selected)
+                            {
+                                $('#bucket').val(selected);
+                            }
+                            layer.close(index);
+                        }
+                    });
+                } else {
+                    Prompt(result.msg, 'error');
+                }
+            },
+            error: function(xhr, type, errorThrown)
+            {
+                btn.button('reset');
+                Prompt('请求失败['+xhr.status+']', 'error');
+            }
+        });
+    });
+
+    // 获取域名列表
+    $('#get-domains-btn').click(function()
+    {
+        var access_key = $('#access_key').val();
+        var secret_key = $('#secret_key').val();
+        var bucket = $('#bucket').val();
+
+        if(!access_key || !secret_key || !bucket)
+        {
+            Prompt('请先填写Access Key、Secret Key和存储空间名称', 'error');
+            return false;
+        }
+
+        var btn = $(this);
+        btn.button('loading');
+
+        $.ajax({
+            url: "{{:MyUrl('admin/qiniuconfig/getdomains')}}",
+            type: 'POST',
+            dataType: 'json',
+            data: {access_key: access_key, secret_key: secret_key, bucket: bucket},
+            timeout: 30000,
+            success: function(result)
+            {
+                btn.button('reset');
+                if(result.code == 0)
+                {
+                    var html = '<option value="">请选择域名</option>';
+                    if(result.data && result.data.length > 0)
+                    {
+                        for(var i=0; i<result.data.length; i++)
+                        {
+                            html += '<option value="http://'+result.data[i]+'">http://'+result.data[i]+'</option>';
+                            html += '<option value="https://'+result.data[i]+'">https://'+result.data[i]+'</option>';
+                        }
+                    }
+
+                    // 创建选择框
+                    var select_html = '<select class="am-form-field" id="domain-select">'+html+'</select>';
+
+                    layer.open({
+                        type: 1,
+                        title: '选择域名',
+                        content: '<div style="padding:20px;">'+select_html+'</div>',
+                        btn: ['确定', '取消'],
+                        yes: function(index, layero){
+                            var selected = layero.find('#domain-select').val();
+                            if(selected)
+                            {
+                                $('#domain').val(selected);
+                            }
+                            layer.close(index);
+                        }
+                    });
+                } else {
+                    Prompt(result.msg, 'error');
+                }
+            },
+            error: function(xhr, type, errorThrown)
+            {
+                btn.button('reset');
+                Prompt('请求失败['+xhr.status+']', 'error');
+            }
+        });
+    });
+});
+</script>
+
+{{include file="public/footer" /}}

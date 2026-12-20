@@ -1,0 +1,20 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - VERSION=${VERSION:-v1.0.0}
+    image: bj_api-main:${VERSION:-v1.0.0}
+    container_name: bj_api-main-${VERSION:-v1.0.0}
+    ports:
+      - "8002:80"
+    volumes:
+      - /www/dk_project/wwwroot/bj_api/src/${VERSION:-v1.0.0}:/var/www/html
+    networks:
+      - app_network
+    restart: unless-stopped
+
+networks:
+  app_network:
+    driver: bridge

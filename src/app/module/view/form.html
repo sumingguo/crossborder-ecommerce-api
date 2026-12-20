@@ -1,0 +1,158 @@
+<!-- 引入公共头部 -->
+{{:ModuleInclude('public/header')}}
+
+<!-- 内容顶部钩子（开发模式下显示） -->
+{{if isset($shopxo_is_develop) and $shopxo_is_develop eq true}}
+    <div class="plugins-tag">
+        <span>{{$hook_name_content_top}}</span>
+    </div>
+{{/if}}
+<!-- 触发内容顶部钩子事件 -->
+{{php}}
+    $hook_data = MyEventTrigger($hook_name_content_top, ['hook_name'=>$hook_name_content_top, 'is_backend'=>true]);
+    if(!empty($hook_data) && is_array($hook_data))
+    {
+        foreach($hook_data as $hook)
+        {
+            if(is_string($hook) || is_int($hook))
+            {
+                echo htmlspecialchars_decode($hook);
+            }
+        }
+    }
+{{/php}}
+
+<!-- 右侧内容区域开始 -->
+<div class="am-form-table-data-container content-right">
+    <div class="content">
+        <!-- 内容顶部区域开始 -->
+        <div class="form-table-content-top am-cf">
+            {{block name="form_content_top"}}{{/block}}
+        </div>
+        <!-- 内容顶部区域结束 -->
+
+        <!-- 内容主体开始 -->
+        <div class="form-table-content">
+            <!-- 内容内部顶部钩子（开发模式下显示） -->
+            {{if isset($shopxo_is_develop) and $shopxo_is_develop eq true}}
+                <div class="plugins-tag">
+                    <span>{{$hook_name_content_inside_top}}</span>
+                </div>
+            {{/if}}
+            <!-- 触发内容内部顶部钩子事件 -->
+            {{php}}
+                $hook_data = MyEventTrigger($hook_name_content_inside_top, ['hook_name'=>$hook_name_content_inside_top, 'is_backend'=>true]);
+                if(!empty($hook_data) && is_array($hook_data))
+                {
+                    foreach($hook_data as $hook)
+                    {
+                        if(is_string($hook) || is_int($hook))
+                        {
+                            echo htmlspecialchars_decode($hook);
+                        }
+                    }
+                }
+            {{/php}}
+
+            <!-- 表单开始 -->
+            {{if !empty($form_table) and !empty($form_table['base']) and !empty($form_table['form']) and is_array($form_table['base']) and is_array($form_table['form'])}}
+                <form class="am-form form-validation-search" method="post" action="{{if isset($form_table['base']['is_search']) and $form_table['base']['is_search'] eq 1 and !empty($form_table['base']['search_url'])}}{{$form_table.base.search_url}}{{/if}}" request-type="jump" request-value="{{if isset($form_table['base']['is_search']) and $form_table['base']['is_search'] eq 1 and !empty($form_table['base']['search_url'])}}{{$form_table.base.search_url}}{{/if}}">
+                    <!-- 导航区域开始 -->
+                    <div class="form-table-navigation am-cf">
+                        {{block name="form_navigation"}}{{/block}}
+                    </div>
+                    <!-- 导航区域结束 -->
+
+                    <!-- 顶部操作栏开始 -->
+                    <div class="form-table-operate-top am-cf">
+                        {{block name="form_operate_top"}}
+                            {{include file="../../../module/view/form_operate_top" /}}
+                        {{/block}}
+                    </div>
+                    <!-- 顶部操作栏结束 -->
+
+                    <!-- 表格内容区域开始 -->
+                    {{include file="../../../module/view/form_table" /}}
+                    <!-- 表格内容区域结束 -->
+
+                    <!-- 底部操作栏开始 -->
+                    <div class="form-table-operate-bottom am-cf am-margin-top">
+                        {{block name="form_operate_bottom"}}
+                            {{include file="../../../module/view/form_operate_bottom" /}}
+                        {{/block}}
+                    </div>
+                    <!-- 底部操作栏结束 -->
+                </form>
+
+                <!-- 字段选择组件 -->
+                {{include file="../../../module/view/form_fields_select" /}}
+
+            {{else /}}
+                <!-- 配置错误或数据异常时的提示 -->
+                <div class="table-no"><i class="am-icon-warning"></i> {{if empty($form_error)}}{{:MyLang('form_table_config_error_tips')}}{{else /}}{{$form_error}}{{/if}}</div>
+            {{/if}}
+
+            <!-- 分页区域开始 -->
+            <div class="form-table-operate-page am-cf">
+                {{block name="form_page"}}
+                    {{include file="../../../module/view/form_table_page" /}}
+                {{/block}}
+            </div>
+            <!-- 分页区域结束 -->
+
+            <!-- 扩展区块开始 -->
+            {{block name="form_extend"}}{{/block}}
+            <!-- 扩展区块结束 -->
+
+            <!-- 内容内部底部钩子（开发模式下显示） -->
+            {{if isset($shopxo_is_develop) and $shopxo_is_develop eq true}}
+                <div class="plugins-tag">
+                    <span>{{$hook_name_content_inside_bottom}}</span>
+                </div>
+            {{/if}}
+            <!-- 触发内容内部底部钩子事件 -->
+            {{php}}
+                $hook_data = MyEventTrigger($hook_name_content_inside_bottom, ['hook_name'=>$hook_name_content_inside_bottom, 'is_backend'=>true]);
+                if(!empty($hook_data) && is_array($hook_data))
+                {
+                    foreach($hook_data as $hook)
+                    {
+                        if(is_string($hook) || is_int($hook))
+                        {
+                            echo htmlspecialchars_decode($hook);
+                        }
+                    }
+                }
+            {{/php}}
+        </div>
+        <!-- 内容主体结束 -->
+    </div>
+</div>
+<!-- 右侧内容区域结束 -->
+
+<!-- 内容底部钩子（开发模式下显示） -->
+{{if isset($shopxo_is_develop) and $shopxo_is_develop eq true}}
+    <div class="plugins-tag">
+        <span>{{$hook_name_content_bottom}}</span>
+    </div>
+{{/if}}
+<!-- 触发内容底部钩子事件 -->
+{{php}}
+    $hook_data = MyEventTrigger($hook_name_content_bottom, ['hook_name'=>$hook_name_content_bottom, 'is_backend'=>true]);
+    if(!empty($hook_data) && is_array($hook_data))
+    {
+        foreach($hook_data as $hook)
+        {
+            if(is_string($hook) || is_int($hook))
+            {
+                echo htmlspecialchars_decode($hook);
+            }
+        }
+    }
+{{/php}}
+
+<!-- 引入公共底部 -->
+{{:ModuleInclude('public/footer')}}
+
+<!-- 页面底部扩展区块 -->
+{{block name="form_page_bottom"}}{{/block}}

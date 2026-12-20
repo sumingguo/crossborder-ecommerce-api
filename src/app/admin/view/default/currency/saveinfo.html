@@ -1,0 +1,85 @@
+{{include file="public/header" /}}
+
+<!-- right content start  -->
+<div class="content-right">
+  <div class="content">
+    <!-- nav start -->
+    {{:ModuleInclude('public/admin_nav', [
+    'title'     => MyLang('currency.name').(empty($data['id']) ? MyLang('created_title') : MyLang('edit_title')),
+    'back_url'  => MyUrl('admin/Currency/index', $params)
+    ])}}
+    <!-- nav end -->
+
+    <!-- form start -->
+    <form class="am-form form-validation am-form-full-screen am-form-popup-sticky" action="{{:MyUrl('admin/currency/save')}}" method="POST" request-type="ajax-url" request-value="{{:MyUrl('admin/currency/index')}}">
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.name')}}<span class="am-form-group-label-tips-must">*</span></label>
+        <input type="text" name="name" placeholder="{{:MyLang('currency.form_table.name')}}" data-validation-message="{{:MyLang('currency.form_table.currency_name')}}" class="am-radius" {{if !empty($data)}} value="{{$data.name}}"{{/if}} required />
+      </div>
+
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.code')}}<span class="am-form-group-label-tips-must">*</span><span class="am-form-group-label-tips">{{:MyLang('currency.form_table.currency_code')}}</span></label>
+        <input type="text" name="code" placeholder="{{:MyLang('currency.form_table.code')}}" minlength="3" maxlength="3" data-validation-message="{{:MyLang('currency.form_table.currency_code_length')}}" class="am-radius" {{if !empty($data)}} value="{{$data.code}}"{{/if}} required />
+      </div>
+
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.symbol')}}<span class="am-form-group-label-tips-must">*</span><span class="am-form-group-label-tips">{{:MyLang('currency.form_table.currency_symbol')}}</span></label>
+        <input type="text" name="symbol" placeholder="{{:MyLang('currency.form_table.symbol')}}" data-validation-message="{{:MyLang('currency.form_table.input_currency_symbol')}}" class="am-radius" {{if !empty($data)}} value="{{$data.symbol}}"{{/if}} required />
+      </div>
+
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.rate')}}<span class="am-form-group-label-tips-must">*</span><span class="am-form-group-label-tips">{{:MyLang('currency.form_table.exchange_rate')}}</span></label>
+        <input type="number" name="rate" placeholder="{{:MyLang('currency.form_table.rate')}}" min="0" step="0.000001" data-validation-message="{{:MyLang('currency.form_table.valid_exchange_rate')}}" class="am-radius" {{if !empty($data)}} value="{{$data.rate}}"{{/if}} required />
+      </div>
+
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.symbol_location')}}</label>
+        <select name="symbol_location" class="am-radius chosen-select" data-validation-message="{{:MyLang('currency.form_table.symbol_position')}}">
+          <option value="0" {{if empty($data) or $data['symbol_location'] eq 0}}selected{{/if}}>{{:MyLang('currency.form_table.symbol_location_before')}} ({{:MyLang('currency.form_table.example')}}: $100)</option>
+          <option value="1" {{if !empty($data) and $data['symbol_location'] eq 1}}selected{{/if}}>{{:MyLang('currency.form_table.symbol_location_after')}} ({{:MyLang('currency.form_table.example')}}: 100¥)</option>
+        </select>
+      </div>
+
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.base_currency')}}</label>
+        <select name="base_currency" class="am-radius chosen-select" data-validation-message="{{:MyLang('currency.form_table.is_base_currency')}}">
+          <option value="0" {{if empty($data) or $data['base_currency'] eq 0}}selected{{/if}}>{{:MyLang('currency.form_table.no')}}</option>
+          <option value="1" {{if !empty($data) and $data['base_currency'] eq 1}}selected{{/if}}>{{:MyLang('currency.form_table.yes')}}</option>
+        </select>
+        <div class="am-alert am-alert-warning am-margin-top-xs">
+          <p>{{:MyLang('currency.form_table.base_currency_note')}}</p>
+        </div>
+      </div>
+
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.sort_order')}}<span class="am-form-group-label-tips">{{:MyLang('currency.form_table.sort_order_desc')}}</span></label>
+        <input type="number" name="sort" placeholder="{{:MyLang('currency.form_table.sort_order')}}" min="0" max="255" data-validation-message="{{:MyLang('currency.form_table.number_range')}}" class="am-radius" {{if isset($data['sort'])}} value="{{$data.sort}}"{{else /}} value="0"{{/if}} />
+      </div>
+
+      <div class="am-form-group">
+        <label>{{:MyLang('currency.form_table.is_enable')}}</label>
+        <div>
+          {{foreach :MyConst('common_is_enable_list') as $v}}
+          <label class="am-radio-inline am-margin-right-sm">
+            <input type="radio" name="is_enable" value="{{$v.id}}" {{if isset($data['is_enable']) and $data['is_enable'] eq $v['id']}}checked="checked"{{else /}}{{if !isset($data['is_enable']) and isset($v['checked']) and $v['checked'] eq true}}checked="checked"{{/if}}{{/if}} data-am-ucheck /> {{$v.name}}
+          </label>
+          {{/foreach}}
+        </div>
+      </div>
+
+      <div class="am-form-popup-submit">
+        <input type="hidden" name="id" {{if !empty($data)}} value="{{$data.id}}"{{/if}} />
+        <button type="submit" class="am-btn am-btn-primary am-radius am-btn-xs btn-loading-example" data-am-loading="{spinner: 'circle-o-notch', loadingText:'{{:MyLang('currency.form_table.saving')}}'}">
+          <i class="am-icon-save"></i>
+          <span>{{:MyLang('currency.form_table.save')}}</span>
+        </button>
+      </div>
+    </form>
+    <!-- form end -->
+  </div>
+</div>
+<!-- right content end  -->
+
+<!-- footer start -->
+{{include file="public/footer" /}}
+<!-- footer end -->

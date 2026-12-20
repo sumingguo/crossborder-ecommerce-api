@@ -1,0 +1,59 @@
+<!-- 继承公共的 form -->
+{{extend name="../../../module/view/form" /}}
+
+<!-- 表单顶部操作栏 -->
+{{block name="form_operate_top"}}
+<!-- 是否有添加编辑页面权限 -->
+{{if AdminIsPower('currency', 'saveinfo')}}
+<a href="{{:MyUrl('admin/currency/saveinfo')}}" class="am-btn am-btn-primary am-radius am-btn-xs">
+    <i class="iconfont icon-btn-add am-show-sm-only"></i>
+    <span class="am-hide-sm-only"></span>{{:MyLang('add_title')}}</span>
+</a>
+{{/if}}
+
+<!-- 移除 submit-ajax 类 -->
+<button type="button" class="am-btn am-btn-secondary am-radius am-btn-xs am-margin-left-sm" id="update-rates-btn"
+        data-url="{{:MyUrl('admin/currency/updaterates')}}"
+        data-am-loading="{spinner: 'circle-o-notch', loadingText:'{{:MyLang('currency.update_rates_loading')}}'}">
+    <i class="am-icon-refresh"></i> {{:MyLang('currency.update_rates_name')}}
+</button>
+<!-- 父级内容 -->
+{__block__}
+{{/block}}
+
+{{block name="form_page_bottom"}}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var $btn = $('#update-rates-btn');
+        if($btn.length > 0) {
+            $btn.on('click', function() {
+                AMUI.dialog.confirm({
+                    title: '{{:MyLang(\'reminder_title\')}}',
+                    content: '{{:MyLang(\'currency.update_rates_tips\')}}',
+                    onConfirm: function() {
+                        $.ajax({
+                            url: $btn.data('url'),
+                            type: 'POST',
+                            dataType: "json",
+                            timeout: 10000,
+                            success: function(result) {
+                                if(result.code == 0) {
+                                    window.location.reload();
+                                }else{
+                                    AMUI.dialog.confirm({
+                                        title: '{{:MyLang(\'error_text\')}}',
+                                        content: result.msg,
+                                        onConfirm: function() {
+                                            // 可以在这里添加确认后的操作
+                                        }
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+        }
+    });
+</script>
+{{/block}}

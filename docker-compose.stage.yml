@@ -1,0 +1,17 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bj_api-stage
+    ports:
+      - "8002:80"
+    volumes:
+      - /www/dk_project/wwwroot/bj_api/src:/var/www/html
+    networks:
+      - app_network
+    restart: unless-stopped
+
+networks:
+  app_network:
+    driver: bridge

@@ -1,0 +1,19 @@
+.idea/
+.history/
+.cursor/
+# --- 脱敏发布用 ---
+.env
+.env.*
+!.env.example
+runtime/
+logs/
+uploads/
+upload/
+*.log
+*.sql
+*.mp4
+*.pdf
+__pycache__/
+*.pyc
+.idea/
+.history/
